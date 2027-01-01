@@ -1,4 +1,4 @@
-import {useState,useEffect} from 'react'
+import {useState,useEffect,useRef} from 'react'
 import {analyze,type Pair} from './model'
 import sets from './data.json'
 import {lessons} from './lessons'
@@ -10,13 +10,13 @@ const metricNames=['SSE','MSE','RMSE','MAE','R²']
 function Slider({name,v,min,max,set}:{name:string,v:number,min:number,max:number,set:(x:number)=>void}){
  return <label>{name} <output>{fmt(v)}</output><input type="range" min={min} max={max} step={(max-min)/500} value={v} onChange={e=>set(+e.target.value)}/></label>
 }
-export default function Lab({points,close}:{points:Pair[],close:()=>void}){
+export default function Lab({points,close,open}:{open:boolean,points:Pair[],close:()=>void}){
  const datasets=points.length>=2?[...sets,{name:'Editor points',source:'Your current editor • all plotted pairs',url:'',cols:['X','Y'],rows:points}]:sets
  const [id,choose]=useState(points.length>=2?sets.length:0),[x,X]=useState(0),[y,Y]=useState(1),[split,hold]=useState(false)
  const [lesson,study]=useState(3),[answers,answer]=useState(initial),[show,toggle]=useState(true),[outlier,add]=useState(0),[scale,spread]=useState(1),[flip,reverse]=useState(false)
  const [prior,remember]=useState<Pair|null>(null)
  const [history,save]=useState<Pair[]>([]),[running,run]=useState(false),[rate,speed]=useState(.12),[limit,cap]=useState(60)
- const d=datasets[id],L=lessons[lesson],labels=[d.cols[x],d.cols[y]],raw=d.rows.map(r=>[r[x],r[y]] as Pair)
+ const d=datasets[id]??datasets[0],L=lessons[lesson],labels=[d.cols[x],d.cols[y]],raw=d.rows.map(r=>[r[x],r[y]] as Pair)
  const test=raw.filter((_,i)=>split&&i%5===4),base=raw.filter((_,i)=>!split||i%5!==4),orig=analyze(base)
  const train:Pair[]=base.map(([a,b])=>[a,(orig.cy+(b-orig.cy)*scale)*(flip?-1:1)])
  if(outlier)train.push([orig.cx+1.5*orig.sx,orig.cy+(orig.sy||1)*outlier])
@@ -32,13 +32,53 @@ export default function Lab({points,close}:{points:Pair[],close:()=>void}){
  function setLesson(i:number){study(i);clear();if(i===5&&raw.length>=10)hold(true)}
  const score=(v:number)=>{const a=lessons.map((_,i)=>i===lesson?v:answers[i]??-1);answer(a);try{localStorage.setItem(key,JSON.stringify(a))}catch{}}
  const stats=[['Current',...m.metrics(line)],['Best fit',...m.metrics(m.best)],['Initial',...m.metrics(path[0])],...(prior?[['Previous',...m.metrics(prior)]]:[]),...(test.length?[['Test',...m.metrics(line,test)]]:[])]
+ const bar=useRef<HTMLDivElement>(null)
+ const previous=useRef(JSON.stringify(points))
+ useEffect(()=>{
+  if(!open)return
+  const current=JSON.stringify(points)
+  if(previous.current!==current){
+   previous.current=current
+   if(points.length>=2||id===sets.length){choose(points.length>=2?sets.length:0);X(0);Y(1);clear()}
+  }
+  const dismiss=(e:Event)=>{if(e instanceof KeyboardEvent?e.key==='Escape':!bar.current?.contains(e.target as Node))collapse()}
+  document.addEventListener('pointerdown',dismiss)
+  document.addEventListener('keydown',dismiss)
+  return ()=>{document.removeEventListener('pointerdown',dismiss);document.removeEventListener('keydown',dismiss)}
+ },[open,points])
+ function collapse(){bar.current?.querySelectorAll('details').forEach(el=>el.open=false)}
+ function leave(){run(false);collapse();close()}
+ function printLab(){run(false);collapse();window.print()}
+ function jump(selector:string){bar.current?.parentElement?.querySelector(selector)?.scrollIntoView({block:'start'})}
  function report(){
  const file={dataset:d.name,source:d.source,url:d.url,columns:labels,training:train,test,split,syntheticOutlierSD:outlier,spread:scale,signReversed:flip,rate,limit,iteration:n,slope,intercept,standardization:{mean:m.cx,sd:m.sx},previousLine:prior,pathAlphaBeta:path,loss,metrics:metricNames,results:stats,checks:lessons.map((l,i)=>[l[0],answers[i]===i%2?'correct':answers[i]>=0?'retry':'unanswered'])}
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(file,null,2)],{type:'application/json'}));a.download='Graph-Lab-report.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
  }
  const opts=d.cols.map((c,i)=><option key={i} value={i}>{c}</option>)
- return <div className="lab" role="region" aria-label="Learning Lab">
- <header><div className="brand"><span className="brand-mark">G</span><div><h1>Graph Workspace</h1><p>Learning Lab</p></div></div><button onClick={close}>Graph editor</button><button onClick={report}>Export JSON</button><button className="primary" onClick={()=>{run(false);window.print()}}>Print / PDF</button></header>
+ return <div className="lab" hidden={!open} role="region" aria-label="Learning Lab">
+ <div className="app-menu-bar lab-menu" ref={bar} role="navigation" aria-label="Learning Lab menu" onClick={e=>{if((e.target as Element).closest('button'))collapse()}}>
+ <button className="labentry" onClick={leave}>Graph Editor</button>
+ <details name="lab-menu" className="app-menu-item"><summary>File</summary>
+ <div className="app-menu-dropdown"><button onClick={report}>Export JSON</button><button onClick={printLab}>Print / PDF</button></div></details>
+ <details name="lab-menu" className="app-menu-item"><summary>Tools</summary>
+ <div className="app-menu-dropdown">
+ <button onClick={()=>manual(m.best)}>Fit regression line</button>
+ <button disabled={!rate||!m.sx||bad||n>=limit} onClick={()=>run(!running)}>{running?'Pause descent':'Run descent'}</button>
+ <button onClick={reset}>Reset descent</button>
+ <button onClick={clear}>Restore dataset</button>
+ </div></details>
+ <details name="lab-menu" className="app-menu-item"><summary>View</summary>
+ <div className="app-menu-dropdown">
+ <button onClick={()=>jump('header')}>Lessons and data</button>
+ <button onClick={()=>jump('.grid')}>Graphs</button>
+ <button onClick={()=>jump('.results')}>Model comparison</button>
+ <button onClick={()=>jump('.lesson')}>Knowledge check</button>
+ <button onClick={()=>toggle(!show)}>{show?'Hide residuals':'Show residuals'}</button>
+ </div></details>
+ <button className="app-menu-button" title="Save experiment as JSON" onClick={report}>Save</button>
+ <button className="app-menu-button" title="Exit Learning Lab" onClick={leave}>Exit</button>
+ </div>
+ <header><div className="brand"><span className="brand-mark">G</span><div><h1>Graph Workspace</h1><p>Learning Lab</p></div></div></header>
  <article><div className="heading"><div><small>STATISTICS & MACHINE LEARNING</small><h1>{L[0]}</h1></div><b>{done} / 6 checks passed</b></div>
  <nav>{lessons.map(([name],i)=><button key={name} aria-pressed={lesson===i} onClick={()=>setLesson(i)}>{answers[i]===i%2?'✓ ':i+1+'. '}{name}</button>)}</nav>
  <section className="inputs"><label>Dataset<select value={id} onChange={e=>{choose(+e.target.value);X(0);Y(1);clear()}}>{datasets.map((s,i)=><option key={s.name} value={i}>{s.name}</option>)}</select></label>
@@ -89,3 +129,4 @@ for name in ("training", "test"):
  <footer>Graph Workspace · Learning Lab · Quiz progress stays in this browser. Data edits reset the run and turn off holdout.</footer>
  </article></div>
 }
+

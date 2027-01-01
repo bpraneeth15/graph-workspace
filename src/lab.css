@@ -41,10 +41,10 @@
 .lab .lesson button{margin:3px 5px 0 0}
 .lab footer{padding-bottom:32px}
 @media(max-width:900px){.lab .grid,.lab .lesson{grid-template-columns:100%}.lab .metrics{grid-template-columns:repeat(2,1fr)}.lab section{padding:15px}.lab header strong{font-size:16px}.lab header{gap:6px}.lab button{padding:6px 9px}.lab .inputs label{min-width:100%}}
-@media print{body:has(.lab),body:has(.lab) #root,body:has(.lab) .app-shell{display:block!important;height:auto!important;overflow:visible!important}.app-shell:has(.lab)>:not(.lab),.lab button,.lab nav,.lab input[type=range]{display:none!important}.lab{position:static;overflow:visible;background:white;zoom:.76;print-color-adjust:exact}.lab article{width:100%}.lab .grid{grid-template-columns:55% 43%}.lab .results{break-before:page}.lab section{break-inside:avoid}.lab .results div{overflow:visible}.lab .metrics{grid-template-columns:1fr 1fr}}
+@media print{body:has(.lab:not([hidden])),body:has(.lab:not([hidden])) #root,body:has(.lab:not([hidden])) .app-shell{display:block!important;height:auto!important;overflow:visible!important}.app-shell:has(.lab:not([hidden]))>:not(.lab),.lab button,.lab nav,.lab input[type=range]{display:none!important}.lab{position:static;overflow:visible;background:white;zoom:.76;print-color-adjust:exact}.lab article{width:100%}.lab .grid{grid-template-columns:55% 43%}.lab .results{break-before:page}.lab section{break-inside:avoid}.lab .results div{overflow:visible}.lab .metrics{grid-template-columns:1fr 1fr}}
 
 .lab details{padding:18px;background:var(--ui-panel);border-radius:12px}
-.lab summary{cursor:pointer;font-weight:600}.lab pre{overflow:auto}
+.lab article summary{cursor:pointer;font-weight:600}.lab pre{overflow:auto}
 .lab .printOnly{display:none}
 @media print{.lab .printOnly{display:block}.lab details{display:none}.lab .inputs label{min-width:0}.lab .lesson{grid-template-columns:48% 48%}.lab .inputs{display:grid;grid-template-columns:repeat(3,1fr)}.lab .inputs small{grid-column:1/-1}.lab .inputs label:nth-child(4){grid-column:1/-1}.lab .metrics strong{font-size:15px}}
 
@@ -61,3 +61,21 @@
 .lab .actions{margin-bottom:8px}
 .lab .lesson b{color:#7cc7ff}
 @media print{.lab{--ui-panel:white;--ui-heading:#151719;--ui-text:#24211e;--ui-muted:#4a433d;--ui-accent:#235f68;--ui-input:white;--ui-panel-soft:#eef2f5;--ui-border:#cfd5da;--ui-border-soft:#d8dee4}.lab header{background:white}.lab .lesson b{color:#235f68}.lab input,.lab select{color-scheme:light}}
+
+.app-menu-bar .labentry{width:114px;flex:none;min-height:24px;padding:0 8px;font-size:13px;font-weight:700;white-space:nowrap}
+.lab[hidden]{display:none}
+.lab .lab-menu{position:sticky;top:0;height:30px;line-height:normal}
+.lab .lab-menu .app-menu-button{font-size:13px}
+.lab .lab-menu .app-menu-item{padding:0;border-radius:0;background:transparent}
+.lab .lab-menu .app-menu-dropdown button{text-align:left;font-size:13px}
+.lab .lab-menu .app-menu-dropdown{gap:4px}
+.lab :is(header,.grid,.results,.lesson){scroll-margin-top:38px}
+.app-shell:has(>.lab:not([hidden]))>:not(.lab){visibility:hidden}
+@media(max-width:460px){
+ .app-menu-bar{padding:0 3px;gap:1px}
+ .app-menu-bar .labentry{width:100px}
+ .app-menu-bar .app-menu-button,.app-menu-bar .app-menu-item summary{padding:0 4px}
+ .lab .lab-menu .app-menu-dropdown{position:fixed;top:30px;left:auto;right:6px;width:min(240px,95vw)}
+}
+@media print{.lab .lab-menu{display:none}}
+

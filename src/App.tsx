@@ -406,6 +406,7 @@ const writeGraphPages = (pages: GraphPage[]) => {
 };
 
 const App = () => {
+  const [labPoints, setLabPoints] = useState<[number,number][] | null>(null);
   const [labOpen, setLabOpen] = useState(location.hash !== "#editor");
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const wrapperRef = useRef<HTMLDivElement | null>(null);
@@ -3327,7 +3328,7 @@ const App = () => {
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (document.querySelector(".lab")) return;
+      if (document.querySelector(".lab:not([hidden])")) return;
       const key = event.key.toLowerCase();
 
       if (isTypingTarget(event.target)) {
@@ -3797,9 +3798,13 @@ const App = () => {
           : `${sidebarWidth}px 10px minmax(0, 1fr)`,
       }}
     >
-      {labOpen && <Lab points={[...points,...dataPlots.flatMap(d=>d.values)].map(p=>[p.x,p.y])} close={()=>setLabOpen(false)}/>}
+      <Lab open={labOpen} points={labPoints ?? [...points,...dataPlots.flatMap(d=>d.values)].map(p=>[p.x,p.y])} close={()=>setLabOpen(false)}/>
       <nav className="app-menu-bar" aria-label="Application menu">
-        <button className="labentry" onClick={()=>setLabOpen(true)}>Learning Lab</button>
+        <button className="labentry" onClick={()=>{
+          document.querySelectorAll<HTMLDetailsElement>(".app-menu-item[open]").forEach(menu=>menu.open=false);
+          setLabPoints([...points,...dataPlots.flatMap(d=>d.values)].map(p=>[p.x,p.y]));
+          setLabOpen(true);
+        }}>Learning Lab</button>
         <details className="app-menu-item">
           <summary>File</summary>
           <div className="app-menu-dropdown">
