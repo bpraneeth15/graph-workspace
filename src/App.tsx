@@ -1,3 +1,4 @@
+import Lab from './Lab';
 import {
   ChangeEvent,
   CSSProperties,
@@ -405,6 +406,7 @@ const writeGraphPages = (pages: GraphPage[]) => {
 };
 
 const App = () => {
+  const [labOpen, setLabOpen] = useState(location.hash !== "#editor");
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const wrapperRef = useRef<HTMLDivElement | null>(null);
   const dragRef = useRef<DragState | null>(null);
@@ -3325,6 +3327,7 @@ const App = () => {
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
+      if (document.querySelector(".lab")) return;
       const key = event.key.toLowerCase();
 
       if (isTypingTarget(event.target)) {
@@ -3794,7 +3797,9 @@ const App = () => {
           : `${sidebarWidth}px 10px minmax(0, 1fr)`,
       }}
     >
+      {labOpen && <Lab points={[...points,...dataPlots.flatMap(d=>d.values)].map(p=>[p.x,p.y])} close={()=>setLabOpen(false)}/>}
       <nav className="app-menu-bar" aria-label="Application menu">
+        <button className="labentry" onClick={()=>setLabOpen(true)}>Learning Lab</button>
         <details className="app-menu-item">
           <summary>File</summary>
           <div className="app-menu-dropdown">
@@ -8293,3 +8298,4 @@ const roundRect = (
 };
 
 export default App;
+
