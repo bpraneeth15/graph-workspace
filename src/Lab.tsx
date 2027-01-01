@@ -38,7 +38,7 @@ export default function Lab({points,close}:{points:Pair[],close:()=>void}){
  }
  const opts=d.cols.map((c,i)=><option key={i} value={i}>{c}</option>)
  return <div className="lab" role="region" aria-label="Learning Lab">
- <header><strong><span>G</span> Graph Workspace <em>/</em> Learning Lab</strong><button onClick={close}>Graph editor</button><button onClick={report}>Export JSON</button><button className="primary" onClick={()=>{run(false);window.print()}}>Print / PDF</button></header>
+ <header><div className="brand"><span className="brand-mark">G</span><div><h1>Graph Workspace</h1><p>Learning Lab</p></div></div><button onClick={close}>Graph editor</button><button onClick={report}>Export JSON</button><button className="primary" onClick={()=>{run(false);window.print()}}>Print / PDF</button></header>
  <article><div className="heading"><div><small>STATISTICS & MACHINE LEARNING</small><h1>{L[0]}</h1></div><b>{done} / 6 checks passed</b></div>
  <nav>{lessons.map(([name],i)=><button key={name} aria-pressed={lesson===i} onClick={()=>setLesson(i)}>{answers[i]===i%2?'✓ ':i+1+'. '}{name}</button>)}</nav>
  <section className="inputs"><label>Dataset<select value={id} onChange={e=>{choose(+e.target.value);X(0);Y(1);clear()}}>{datasets.map((s,i)=><option key={s.name} value={i}>{s.name}</option>)}</select></label>
@@ -48,9 +48,9 @@ export default function Lab({points,close}:{points:Pair[],close:()=>void}){
  <small>{d.url?<a href={d.url} target="_blank" rel="noreferrer">{d.source}</a>:d.source} · {train.length} training · {test.length} test {raw.length<10?' · Holdout needs 10 rows':''} {outlier||scale!==1||flip?' · Modified exercise data':''}</small></section>
  <div className="grid">
  <section><div className="heading"><h2>Regression fit</h2><b>ŷ = {fmt(slope)}x {intercept<0?'−':'+'} {fmt(Math.abs(intercept))}</b></div>
- <div className="legend">● Training {split&&<span style={{color:'#b95204'}}>● Test</span>} <b style={{color:'#384de1'}}>━ Current</b> <b>┄ Best fit</b> <label><input type="checkbox" checked={show} onChange={()=>toggle(!show)}/> Residuals</label></div>
+ <div className="legend">● Training {split&&<span style={{color:'#d94f30'}}>● Test</span>} <b style={{color:'#7a4f9a'}}>━ Current</b> <b>┄ Best fit</b> <label><input type="checkbox" checked={show} onChange={()=>toggle(!show)}/> Residuals</label></div>
  <Scatter {...{train,test,m,line,labels,lesson,show}}/>
- <div className="metrics">{[['Mean',m.cy],['Median',m.median],['Variance',m.sy**2],['Pearson r',m.r]].map(([name,v],i)=><div key={i} style={{color:lesson<2&&i<2?['#a92ab1','#995809'][i]:undefined}}>{name}<strong>{fmt(+v)}</strong></div>)}</div>
+ <div className="metrics">{[['Mean',m.cy],['Median',m.median],['Variance',m.sy**2],['Pearson r',m.r]].map(([name,v],i)=><div key={i} style={{color:lesson<2&&i<2?['#7a4f9a','#946400'][i]:undefined}}>{name}<strong>{fmt(+v)}</strong></div>)}</div>
  <div className="controls"><Slider name="Slope" v={slope} min={-3*unit/(m.sx||1)} max={3*unit/(m.sx||1)} set={v=>manual([v*m.sx,intercept+v*m.cx])}/>
  <Slider name="Intercept" v={intercept} min={m.cy-slope*m.cx-unit*4} max={m.cy-slope*m.cx+unit*4} set={v=>manual([line[0],v+slope*m.cx])}/></div>
  <div className="actions"><button onClick={()=>manual(m.best)}>Best fit</button><button onClick={()=>{reset();add(outlier?0:4);hold(false)}}>{outlier?'Remove outlier':'Add outlier'}</button><button onClick={()=>{reset();reverse(!flip);hold(false)}}>{flip?'Restore sign':'Reverse Y'}</button><button onClick={clear}>Restore data</button></div>
@@ -66,7 +66,7 @@ export default function Lab({points,close}:{points:Pair[],close:()=>void}){
  <div className="actions"><button className="primary" disabled={!rate||!m.sx||bad||n>=limit} onClick={()=>run(!running)}>{running?'Pause':'Run'}</button><button disabled={!rate||running||!m.sx||bad||n>=limit} onClick={step}>Step</button><button onClick={reset}>Reset</button></div>
  <small>Run starts at the current line. Reset restores the preset line.</small>
  <div className="heading"><h3>MSE history</h3><b>{fmt(loss[n])}</b></div>
- <svg viewBox="0 0 360 60" aria-label="MSE over iterations"><path d="M1 1V58H359" stroke="#adbdd1" fill="none"/><polyline points={loss.map((v,i)=>[2+i*355/(n||1),57-54*v/peak].join(',')).join(' ')} fill="none" stroke="#394fe5" strokeWidth="2.4"/></svg>
+ <svg viewBox="0 0 360 60" aria-label="MSE over iterations"><path d="M1 1V58H359" stroke="#adbdd1" fill="none"/><polyline points={loss.map((v,i)=>[2+i*355/(n||1),57-54*v/peak].join(',')).join(' ')} fill="none" stroke="#28666e" strokeWidth="2.4"/></svg>
  <small>{bad?'Stopped for divergence. Reset and reduce the rate.':rate>=1?'At this rate the loss can oscillate or diverge.':'Initial MSE '+fmt(loss[0])+' · Current '+fmt(loss[n])}</small>
  </section></div>
  <section className="results"><h2>Model comparison</h2><div><table><thead><tr>{['Line / sample',...metricNames].map(h=><th key={h}>{h}</th>)}</tr></thead><tbody>{stats.map(([title,...row])=><tr key={title}><th>{title}</th>{row.map((v,i)=><td key={i}>{fmt(+v)}</td>)}</tr>)}</tbody></table></div>

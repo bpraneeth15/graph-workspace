@@ -2431,6 +2431,8 @@ textarea {
   font-weight: 800;
 }
 
+.lab button.primary:not(:disabled),
+.lab button[aria-pressed="true"],
 .segmented button.active,
 .surface-tool-grid button.active,
 .renderer-toggle button.active,
